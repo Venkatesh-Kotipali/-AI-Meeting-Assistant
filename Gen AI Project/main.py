@@ -1,19 +1,20 @@
-from dotenv import load_dotenv
-from utils.audio_processor import process_input
-from core.transcriber import transcribe_all
-from core.summarizer import summarize, generate_title
+from dotenv import load_dotenv   #Loads environment variables from the .env file.
+from utils.audio_processor import process_input  #Downloads, converts and splits audio.
+from core.transcriber import transcribe_all     #Converts audio chunks into text using Whisper.
+from core.summarizer import summarize, generate_title #Generates the meeting summary. and aa meeting title.
 from core.extractor import extract_action_items, extract_key_decisions, extract_questions
-from core.rag_engine import build_rag_chain, ask_question
+from core.rag_engine import build_rag_chain, ask_question #Creates the RAG pipeline.,ask_question: Executes the RAG pipeline to answer questions.
+
 
 
 load_dotenv()
 
-def run_pipeline(source :str, language :str = "english") -> dict:
+def run_pipeline(source :str) -> dict:
     print("starting AI Video Assistant")
 
     chunks = process_input(source)
 
-    transcript = transcribe_all(chunks,language)
+    transcript = transcribe_all(chunks)
     print(f"raw transcription (first 300 characters ) {transcript[:300]}")
 
     title = generate_title(transcript)
@@ -37,11 +38,11 @@ def run_pipeline(source :str, language :str = "english") -> dict:
         "rag_chain": rag_chain,
     }
 
-if __name__ == "__main__":
+if __name__ == "__main__":  #It tells Python to execute the code inside this block when main.py is run directly.
     # CLI entry point
     source = input("Enter YouTube URL or local file path: ").strip()
-    language = input("Language (english/hinglish): ").strip() or "english"
-    result = run_pipeline(source, language)
+    
+    result = run_pipeline(source)
 
     print("\n" + "=" * 60)
     print(f"📌 Title: {result['title']}")
